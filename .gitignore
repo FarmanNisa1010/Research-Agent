@@ -1,0 +1,8 @@
+# Never upload your API key
+.streamlit/secrets.toml
+.env
+
+venv/
+.venv/
+__pycache__/
+*.pyc
