@@ -81,7 +81,9 @@ def run_research(topic, depth, language, api_key):
 
     error = outcome.get("error")
     if isinstance(error, AllModelsBusy):
-        st.error("All free models have reached their limit. Try again later, or add your own API key in the sidebar.")
+        st.error("No Gemini model could answer right now. Open the details below to see why.")
+        with st.expander("Technical details", expanded=True):
+            st.code("\n\n".join(error.details), language=None, wrap_lines=True)
     elif isinstance(error, NoSearchResults):
         st.error("Web search returned nothing. Wait a minute and try again, or use a simpler topic.")
     elif error:
