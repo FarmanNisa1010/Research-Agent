@@ -36,10 +36,6 @@ DEPTHS = {
 class AllModelsBusy(Exception):
     """Every model is rate limited or unavailable."""
 
-    def __init__(self, details: list):
-        super().__init__("All models are unavailable")
-        self.details = details  # one line per model: what Google actually said
-
 
 class NoSearchResults(Exception):
     """The search returned nothing, so a report would be guesswork."""
@@ -130,11 +126,8 @@ def research(
     on_event: Callable[[str], None],
 ) -> dict:
     """Run the agent, moving to the next model whenever one is unavailable."""
-    details = []
     for model in MODELS:
-        until, reason = cooldowns.get(model, (0, ""))
-        if until > time.time():
-            details.append(f"{model} (paused {int(until - time.time())}s more): {reason}")
+        if cooldowns.get(model, 0) > time.time():
             continue
         on_event(f"🧠 Agent is working with {model}")
         try:
@@ -146,9 +139,6 @@ def research(
             pause = _cooldown_for(error)
             if not pause:
                 raise
-            reason = str(error).replace(api_key, "***")[:500]
-            cooldowns[model] = (time.time() + pause, reason)
-            details.append(f"{model}: {reason}")
-            print(f"{model} failed: {reason}", flush=True)  # visible in the logs
+            cooldowns[model] = time.time() + pause
             on_event(f"🔁 {model} is unavailable right now, trying the next model")
-    raise AllModelsBusy(details)
+    raise AllModelsBusy()
